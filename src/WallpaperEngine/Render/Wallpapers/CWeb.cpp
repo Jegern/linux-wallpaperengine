@@ -29,12 +29,13 @@ CWeb::CWeb (
     // documentaion says that 60 fps is maximum value
     browserSettings.windowless_frame_rate = std::max (60, context.getApp ().getContext ().settings.render.maximumFPS);
 
-    this->m_client = new WebBrowser::CEF::BrowserClient (m_renderHandler);
     // serve the wallpaper's files through the custom scheme, under a host of its own
     this->m_project = &this->getWeb ().project;
     this->m_schemeFactory = this->m_browserContext.getSchemeFactory ();
-    const std::string htmlURL = std::string (WPENGINE_SCHEME) + "://"
-	+ this->m_schemeFactory->registerProject (*this->m_project) + "/" + this->getWeb ().filename;
+    const std::string projectOrigin = std::string (WPENGINE_SCHEME) + "://"
+	+ this->m_schemeFactory->registerProject (*this->m_project) + "/";
+    this->m_client = new BrowserClient (m_renderHandler, projectOrigin, this->m_project->properties);
+    const std::string htmlURL = projectOrigin + this->getWeb ().filename;
     this->m_browser
 	= CefBrowserHost::CreateBrowserSync (window_info, this->m_client, htmlURL, browserSettings, nullptr, nullptr);
 }
