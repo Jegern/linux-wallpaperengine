@@ -42,6 +42,15 @@ bool WPSchemeHandler::Open (CefRefPtr<CefRequest> request, bool& handle_request,
 	}
 
 	this->m_contents = this->m_assetLoader.read (file);
+	auto* buffer = this->m_contents->rdbuf ();
+	const auto length = buffer->pubseekoff (0, std::ios::end, std::ios::in);
+	if (length >= 0) {
+	    if (buffer->pubseekoff (0, std::ios::beg, std::ios::in) < 0) {
+		this->m_contents.reset ();
+	    } else {
+		this->m_contentLength = length;
+	    }
+	}
 	callback->Continue ();
     } catch (AssetLoadException&) {
 #if !NDEBUG
@@ -69,8 +78,10 @@ void WPSchemeHandler::GetResponseHeaders (
     response->SetMimeType (this->m_mimeType);
     response->SetStatus (200);
 
-    // signals an unknown-length file
-    response_length = -1;
+    response_length = this->m_contentLength;
+    if (response_length >= 0) {
+	response->SetHeaderByName ("Content-Length", std::to_string (response_length), true);
+    }
 }
 
 void WPSchemeHandler::Cancel () { CEF_REQUIRE_IO_THREAD (); }

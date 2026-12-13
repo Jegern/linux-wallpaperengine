@@ -38,6 +38,7 @@ private:
 
     const AssetLocator& m_assetLoader;
     ReadStreamSharedPtr m_contents = nullptr;
+    int64_t m_contentLength = -1;
     std::string m_mimeType;
 
     IMPLEMENT_REFCOUNTING (WPSchemeHandler);
