@@ -1,6 +1,7 @@
 #pragma once
 
 #include <glm/vec2.hpp>
+#include <glm/vec4.hpp>
 
 namespace WallpaperEngine::Input {
 enum MouseClickStatus : int { Released = 0, Clicked = 1 };
@@ -19,6 +20,12 @@ enum MouseClickStatus : int { Released = 0, Clicked = 1 };
  */
 class MouseInput {
 public:
+    struct State {
+	glm::dvec2 position = { 0, 0 };
+	MouseClickStatus leftClick = Released;
+	MouseClickStatus rightClick = Released;
+    };
+
     virtual ~MouseInput () = default;
     /**
      * Takes current mouse position and updates it
@@ -29,6 +36,9 @@ public:
      * The virtual pointer's position
      */
     [[nodiscard]] virtual glm::dvec2 position () const = 0;
+
+    [[nodiscard]] State state () const { return { position (), leftClick (), rightClick () }; }
+    [[nodiscard]] virtual State stateInSpan (const glm::ivec4&) const { return state (); }
 
     /**
      * @return The status of the mouse's left click

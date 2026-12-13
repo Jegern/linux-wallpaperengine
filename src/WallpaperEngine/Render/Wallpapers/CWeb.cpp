@@ -84,11 +84,7 @@ void CWeb::renderFrame (const glm::ivec4& viewport) {
 
 void CWeb::updateMouse (const glm::ivec4& viewport) {
     // update virtual mouse position first
-    auto& input = this->getContext ().getInputContext ().getMouseInput ();
-
-    const glm::dvec2 position = input.position ();
-    const auto leftClick = input.leftClick ();
-    const auto rightClick = input.rightClick ();
+    const auto [position, leftClick, rightClick] = this->getViewportMouseState ();
 
     CefMouseEvent evt;
     // Set mouse current position. Maybe clamps are not needed

@@ -82,6 +82,22 @@ glm::dvec2 WaylandMouseInput::position () const {
     };
 }
 
+WaylandMouseInput::State WaylandMouseInput::stateInSpan (const glm::ivec4& bounds) const {
+    const auto* focused = m_waylandDriver.viewportInFocus;
+    const auto* viewport = focused ? focused : this->getActiveOutputViewport ();
+    if (!viewport || !this->m_waylandDriver.getApp ().getContext ().settings.mouse.enabled) {
+	return {};
+    }
+
+    const glm::dvec2 local = (focused ? focused->mousePos : this->position ()) / static_cast<double> (viewport->scale);
+    const auto& origin = viewport->globalPosition;
+    return {
+	.position = { origin.x - bounds.x + local.x, bounds.y + bounds.w - origin.y - viewport->size.y + local.y },
+	.leftClick = viewport->leftClick,
+	.rightClick = viewport->rightClick,
+    };
+}
+
 WallpaperEngine::Input::MouseClickStatus WaylandMouseInput::leftClick () const {
     const auto* viewport = this->getActiveOutputViewport ();
     if (viewport) {

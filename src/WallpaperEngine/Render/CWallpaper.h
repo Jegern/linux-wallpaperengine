@@ -1,5 +1,7 @@
 #pragma once
 
+#include "WallpaperEngine/Input/MouseInput.h"
+
 #include <GL/glew.h>
 #include <GLFW/glfw3.h>
 #include <optional>
@@ -153,6 +155,8 @@ protected:
      * Renders a frame of the wallpaper
      */
     virtual void renderFrame (const glm::ivec4& viewport) = 0;
+
+    [[nodiscard]] Input::MouseInput::State getViewportMouseState () const;
 
     /**
      * Setups OpenGL's framebuffers for ping-pong and scene rendering

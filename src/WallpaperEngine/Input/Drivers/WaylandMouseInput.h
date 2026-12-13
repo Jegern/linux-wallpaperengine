@@ -32,6 +32,7 @@ public:
      * The virtual pointer's position
      */
     [[nodiscard]] glm::dvec2 position () const override;
+    [[nodiscard]] State stateInSpan (const glm::ivec4& bounds) const override;
 
     /**
      * @return The status of the mouse's left click

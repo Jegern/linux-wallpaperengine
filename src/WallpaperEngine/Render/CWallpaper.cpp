@@ -188,6 +188,11 @@ const CWallpaper::SpanInfo* CWallpaper::getSpanInfo () const {
     return this->m_spanInfo.has_value () ? &this->m_spanInfo.value () : nullptr;
 }
 
+WallpaperEngine::Input::MouseInput::State CWallpaper::getViewportMouseState () const {
+    const auto& input = this->getContext ().getInputContext ().getMouseInput ();
+    return this->m_spanInfo ? input.stateInSpan (this->m_spanInfo->totalBounds) : input.state ();
+}
+
 void CWallpaper::updateUVs (const glm::ivec4& viewport, const bool vflip) {
     // update UVs if something has changed, otherwise use old values
     if (this->m_state.hasChanged (viewport, vflip, this->getWidth (), this->getHeight ())) {

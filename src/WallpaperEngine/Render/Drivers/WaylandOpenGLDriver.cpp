@@ -24,13 +24,25 @@ extern "C" {
 
 using namespace WallpaperEngine::Render::Drivers;
 
+static void setPointerPosition (Output::WaylandOutputViewport& viewport, wl_fixed_t x, wl_fixed_t y) {
+    viewport.mousePos = {
+	wl_fixed_to_double (x) * viewport.scale,
+	(viewport.size.y - wl_fixed_to_double (y)) * viewport.scale,
+    };
+}
+
 static void handlePointerEnter (
     void* data, struct wl_pointer* wl_pointer, uint32_t serial, struct wl_surface* surface, wl_fixed_t surface_x,
     wl_fixed_t surface_y
 ) {
     const auto driver = static_cast<WaylandOpenGLDriver*> (data);
     const auto viewport = driver->surfaceToViewport (surface);
+    if (!viewport) {
+	return;
+    }
+
     driver->viewportInFocus = viewport;
+    setPointerPosition (*viewport, surface_x, surface_y);
     wl_surface_set_buffer_scale (viewport->cursorSurface, viewport->scale);
     wl_surface_attach (viewport->cursorSurface, wl_cursor_image_get_buffer (viewport->pointer->images[0]), 0, 0);
     wl_pointer_set_cursor (
@@ -49,19 +61,9 @@ static void handlePointerMotion (
     void* data, struct wl_pointer* wl_pointer, uint32_t time, wl_fixed_t surface_x, wl_fixed_t surface_y
 ) {
     const auto driver = static_cast<WaylandOpenGLDriver*> (data);
-
-    const auto x = wl_fixed_to_double (surface_x);
-    auto y = wl_fixed_to_double (surface_y);
-
-    if (!driver->viewportInFocus) {
-	return;
+    if (driver->viewportInFocus) {
+	setPointerPosition (*driver->viewportInFocus, surface_x, surface_y);
     }
-
-    // Convert from Wayland coordinate system (Y=0 at top) to OpenGL coordinate system (Y=0 at bottom)
-    const double viewportHeight = static_cast<double> (driver->viewportInFocus->size.y);
-    y = viewportHeight - y;
-
-    driver->viewportInFocus->mousePos = { x * driver->viewportInFocus->scale, y * driver->viewportInFocus->scale };
 }
 
 static void handlePointerButton (

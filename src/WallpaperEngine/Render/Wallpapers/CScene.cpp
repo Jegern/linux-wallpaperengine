@@ -368,7 +368,7 @@ void CScene::renderFrame (const glm::ivec4& viewport) {
 
 void CScene::updateMouse (const glm::ivec4& viewport) {
     // update virtual mouse position first
-    const glm::dvec2 position = this->getContext ().getInputContext ().getMouseInput ().position ();
+    const glm::dvec2 position = this->getViewportMouseState ().position;
 
     // rollover the position to the last
     this->m_mousePositionLast = this->m_mousePosition;
